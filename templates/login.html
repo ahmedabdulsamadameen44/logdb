@@ -1,20 +1,20 @@
 {% extends "layout.html" %}
 
-{% block title %}
-    Log In
-{% endblock %}
+{% block title %}Log In{% endblock %}
 
 {% block main %}
-    <div class="card mx-auto" style="max-width: 420px;">
-        <h3 class="mb-4">Log In</h3>
+    <section class="card auth-card mx-auto" aria-labelledby="login-heading">
+        <h1 id="login-heading" class="h3 mb-4">Log in</h1>
         <form action="/login" method="post">
             <div class="mb-3">
-                <input autocomplete="off" autofocus class="form-control" name="username" placeholder="Username" type="text">
+                <label for="username" class="form-label">Username</label>
+                <input autocomplete="username" autofocus class="form-control" id="username" name="username" type="text" required>
             </div>
             <div class="mb-3">
-                <input class="form-control" name="password" placeholder="Password" type="password">
+                <label for="password" class="form-label">Password</label>
+                <input autocomplete="current-password" class="form-control" id="password" name="password" type="password" required>
             </div>
-            <button class="btn btn-primary w-100" type="submit">Log In</button>
+            <button class="btn btn-primary w-100" type="submit">Log in</button>
         </form>
-    </div>
+    </section>
 {% endblock %}

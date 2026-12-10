@@ -35,6 +35,7 @@ document.addEventListener("DOMContentLoaded", function () {
         row.querySelector(".remove-condition").addEventListener("click", function () {
             row.remove();
             buildQuery();
+            addConditionBtn.focus();
         });
  
         row.querySelectorAll("select, input").forEach(function (el) {

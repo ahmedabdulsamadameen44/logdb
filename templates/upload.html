@@ -1,16 +1,19 @@
 {% extends "layout.html" %}
 
-{% block title %}
-    Upload Log
-{% endblock %}
+{% block title %}Upload Log{% endblock %}
 
 {% block main %}
-    <h3 class="mb-4">Upload Log</h3>
-    <div class="card">
-        <p class="text-muted">Uploading a new file replaces all currently loaded data.</p>
-        <form action="/upload" method="post" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
-            <input type="file" name="csv_file" accept=".csv" class="form-control" required>
-            <button type="submit" class="btn btn-primary text-nowrap">Upload</button>
+    <h1 class="h3 mb-4">Upload log</h1>
+    <section class="card">
+        <div class="alert alert-warning" role="note">
+            <strong>This replaces the current log data.</strong> Upload a CSV file only if you want to replace the data currently loaded.
+        </div>
+        <form action="/upload" method="post" enctype="multipart/form-data" class="upload-form" onsubmit="return confirm(&quot;Uploading replaces all currently loaded data. Continue?&quot;);">
+            <div class="flex-grow-1">
+                <label for="csv-file" class="form-label">CSV file</label>
+                <input id="csv-file" type="file" name="csv_file" accept=".csv,text/csv" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary text-nowrap">Upload and replace data</button>
         </form>
-    </div>
+    </section>
 {% endblock %}
