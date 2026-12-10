@@ -8,7 +8,7 @@
         <div class="alert alert-warning" role="note">
             <strong>This replaces the current log data.</strong> Upload a CSV file only if you want to replace the data currently loaded.
         </div>
-        <form action="/upload" method="post" enctype="multipart/form-data" class="upload-form">
+        <form action="/upload" method="post" enctype="multipart/form-data" class="upload-form" onsubmit="return confirm(&quot;Uploading replaces all currently loaded data. Continue?&quot;);">
             <div class="flex-grow-1">
                 <label for="csv-file" class="form-label">CSV file</label>
                 <input id="csv-file" type="file" name="csv_file" accept=".csv,text/csv" class="form-control" required>
