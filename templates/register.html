@@ -1,24 +1,24 @@
 {% extends "layout.html" %}
 
-{% block title %}Register{% endblock %}
+{% block title %}
+register
+{% endblock %}
 
 {% block main %}
-    <section class="card auth-card mx-auto" aria-labelledby="register-heading">
-        <h1 id="register-heading" class="h3 mb-4">Create an account</h1>
-        <form action="/register" method="post">
-            <div class="mb-3">
-                <label for="username" class="form-label">Username</label>
-                <input autofocus id="username" class="form-control" name="username_register" autocomplete="username" type="text" required>
-            </div>
-            <div class="mb-3">
-                <label for="password" class="form-label">Password</label>
-                <input id="password" class="form-control" name="password_register" autocomplete="new-password" type="password" required>
-            </div>
-            <div class="mb-3">
-                <label for="password-check" class="form-label">Confirm password</label>
-                <input id="password-check" class="form-control" name="password_register_check" autocomplete="new-password" type="password" required>
-            </div>
-            <button class="btn btn-primary w-100" type="submit">Create account</button>
-        </form>
-    </section>
+    <form action="/register" method="post">
+        <div class="mb-3">
+            <label for="username" class="login_c">username</label>
+            <input autofocus id="username" class="form-control mx-auto w-auto" name="username_register" placeholder="Username" type="text" required>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="login_c">password</label>
+            <input autocomplete="off" id="password" class="form-control mx-auto w-auto" name="password_register" placeholder="Password" type="password" required>
+        </div>
+        <div class="mb-3">
+            <label for="password_same" class="login_c">password_same</label>
+            <input autocomplete="off" id="password_same" class="form-control mx-auto w-auto" name="password_register_check" placeholder="rewrite Password" type="password" required>
+        </div>
+        
+        <button class="btn btn-primary" type="submit">SUBMIT</button>
+    </form>
 {% endblock %}

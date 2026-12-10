@@ -1,22 +1,23 @@
 {% extends "layout.html" %}
 
-{% block title %}Query{% endblock %}
+{% block title %}
+    Query
+{% endblock %}
 
 {% block main %}
-    <h1 class="h3 mb-4">Query log data</h1>
+    <h3 class="mb-4">Query</h3>
 
-    <section class="card mb-4" aria-labelledby="builder-heading">
-        <h2 id="builder-heading" class="h5 mb-4">Build a query</h2>
+    <div class="card mb-4">
         <div class="mb-3">
-            <label for="mode-select" class="form-label">Select</label>
+            <label class="form-label">Select</label>
             <select id="mode-select" class="form-select">
-                <option value="star">All matching rows</option>
-                <option value="count">Count records</option>
+                <option value="star">SELECT *</option>
+                <option value="count">SELECT COUNT</option>
             </select>
         </div>
 
         <div id="count-field-row" class="mb-3" hidden>
-            <label for="count-field" class="form-label">Count field</label>
+            <label class="form-label">Count field</label>
             <select id="count-field" class="form-select">
                 <option value="status">status</option>
                 <option value="bytes">bytes</option>
@@ -25,122 +26,110 @@
             </select>
         </div>
 
-        <fieldset class="mb-3">
-            <legend class="form-label">Conditions</legend>
-            <p class="form-text">Blank conditions are ignored. Use a number for bytes; put text values in double quotes.</p>
+        <div class="mb-3">
+            <label class="form-label">Where</label>
             <div id="conditions-container"></div>
-            <button type="button" id="add-condition" class="btn btn-outline-primary btn-sm mt-2">Add condition</button>
-        </fieldset>
+            <button type="button" id="add-condition" class="btn btn-primary btn-sm mt-2">+ Add Condition</button>
+        </div>
 
-        <div id="group-by-section" class="mb-3" hidden>
-            <label class="form-label" for="group-by-field">Group results by</label>
-            <div class="query-options">
+        <div id="group-by-section" class="mb-3">
+            <label class="form-label">Group By</label>
+            <div class="d-flex gap-2">
                 <select id="group-by-field" class="form-select">
-                    <option value="">No grouping</option>
+                    <option value="">(none)</option>
                     <option value="status">status</option>
                     <option value="bytes">bytes</option>
                     <option value="path">path</option>
                     <option value="host">host</option>
                 </select>
-                <label class="visually-hidden" for="group-by-sort">Group sort order</label>
                 <select id="group-by-sort" class="form-select">
-                    <option value="">Default order</option>
-                    <option value="ASC">Ascending</option>
-                    <option value="DESC">Descending</option>
+                    <option value="">(no sort)</option>
+                    <option value="ASC">ASC</option>
+                    <option value="DESC">DESC</option>
                 </select>
             </div>
         </div>
 
         <div class="mb-3">
-            <p class="form-label mb-2" id="preview-label">Generated query</p>
-            <div id="query-preview" class="query-preview" aria-labelledby="preview-label" aria-live="polite">SELECT *</div>
+            <label class="form-label">Generated query</label>
+            <div id="query-preview" class="query-preview">SELECT *</div>
         </div>
 
-        <div class="query-actions">
-            <form action="/query" method="post" id="query-form">
-                <input type="hidden" name="query" id="query-input">
-                <button type="submit" class="btn btn-primary">Run query</button>
-            </form>
-            <form action="/saved" method="post" id="save-form" class="save-form">
-                <input type="hidden" name="query" id="save-query-input">
-                <label class="visually-hidden" for="saved-query-name">Query name</label>
-                <input type="text" id="saved-query-name" name="name" placeholder="Name this query" class="form-control" maxlength="100" required>
-                <button type="submit" class="btn btn-outline-primary text-nowrap">Save query</button>
-            </form>
-        </div>
-    </section>
+        <form action="/query" method="post" id="query-form">
+            <input type="hidden" name="query" id="query-input">
+            <button type="submit" class="btn btn-primary">Run Query</button>
+        </form>
+
+        <form action="/saved" method="post" id="save-form" class="d-flex gap-2 align-items-center">
+            <input type="hidden" name="query" id="save-query-input">
+            <input type="text" name="name" placeholder="Query name" class="form-control" required>
+            <button type="submit" class="btn btn-outline-primary text-nowrap">Save Query</button>
+        </form>
+    </div>
 
     <template id="condition-template">
-        <div class="condition-row mb-2">
-            <label class="visually-hidden cond-field-label">Field</label>
-            <select class="form-select cond-field" aria-label="Condition field">
+        <div class="d-flex gap-2 mb-2 condition-row">
+            <select class="form-select cond-field">
                 <option value="status">status</option>
                 <option value="bytes">bytes</option>
                 <option value="path">path</option>
                 <option value="host">host</option>
             </select>
-            <label class="visually-hidden cond-op-label">Operator</label>
-            <select class="form-select cond-op" aria-label="Condition operator">
+            <select class="form-select cond-op">
                 <option value="=">=</option>
                 <option value=">">&gt;</option>
                 <option value="<">&lt;</option>
                 <option value=">=">&gt;=</option>
                 <option value="<=">&lt;=</option>
             </select>
-            <label class="visually-hidden cond-value-label">Value</label>
-            <input type="text" class="form-control cond-value" placeholder="Value" aria-label="Condition value">
-            <button type="button" class="btn btn-outline-danger remove-condition" aria-label="Remove condition">Remove</button>
+            <input type="text" class="form-control cond-value" placeholder="value">
+            <button type="button" class="btn btn-outline-danger btn-sm remove-condition">&times;</button>
         </div>
     </template>
 
     {% if result %}
-        <section class="card" aria-labelledby="results-heading" aria-live="polite">
-            <h2 id="results-heading" class="h5">Query results</h2>
+        <div class="card">
             {% if result.mode == "star" %}
-                {% if result.rows %}
-                    <p class="text-muted">{{ result.rows|length }} row{% if result.rows|length != 1 %}s{% endif %} returned.</p>
+                <div class="table-responsive">
+                    <table class="table table-hover mt-3">
+                        <thead>
+                            <tr><th>Host</th><th>Path</th><th>Status</th><th>Bytes</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for row in result.rows %}
+                            <tr>
+                                <td>{{ row.host }}</td>
+                                <td>{{ row.path }}</td>
+                                <td>{{ row.status }}</td>
+                                <td>{{ row.bytes }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% elif result.mode == "count" %}
+                {% if result.groups %}
                     <div class="table-responsive">
-                        <table class="table table-hover">
+                        <table class="table table-hover mt-3">
                             <thead>
-                                <tr><th scope="col">Host</th><th scope="col">Path</th><th scope="col">Status</th><th scope="col">Bytes</th></tr>
+                                <tr><th>Value</th><th>Count</th></tr>
                             </thead>
                             <tbody>
-                                {% for row in result.rows %}
+                                {% for g in result.groups %}
                                 <tr>
-                                    <td>{{ row.host }}</td>
-                                    <td class="path-cell">{{ row.path }}</td>
-                                    <td>{{ row.status }}</td>
-                                    <td>{{ row.bytes }}</td>
+                                    <td>{{ g.value }}</td>
+                                    <td>{{ g.count }}</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
                         </table>
                     </div>
                 {% else %}
-                    <p class="empty-state mb-0">No matching rows. Try changing or removing a condition.</p>
-                {% endif %}
-            {% elif result.mode == "count" %}
-                {% if result.groups %}
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr><th scope="col">Value</th><th scope="col">Count</th></tr>
-                            </thead>
-                            <tbody>
-                                {% for g in result.groups %}
-                                <tr><td>{{ g.value }}</td><td>{{ g.count }}</td></tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                {% elif result.value is not none %}
-                    <p class="mb-0">Count: <strong>{{ result.value }}</strong></p>
-                {% else %}
-                    <p class="empty-state mb-0">No matching rows to group. Try changing or removing a condition.</p>
+                    <p>Count: {{ result.value }}</p>
                 {% endif %}
             {% endif %}
-        </section>
+        </div>
     {% endif %}
 
-    <script src="/static/query.js" defer></script>
+    <script src="/static/query.js"></script>
 {% endblock %}

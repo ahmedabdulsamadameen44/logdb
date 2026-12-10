@@ -1,27 +1,29 @@
 {% extends "layout.html" %}
 
-{% block title %}Saved Queries{% endblock %}
+{% block title %}
+    Saved Queries
+{% endblock %}
 
 {% block main %}
-    <h1 class="h3 mb-4">Saved queries</h1>
-    <section class="card">
+    <h3 class="mb-4">Saved Queries</h3>
+    <div class="card">
         {% if saved_queries %}
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table table-hover">
                     <thead>
-                        <tr><th scope="col">Name</th><th scope="col">Query</th><th scope="col">Actions</th></tr>
+                        <tr><th>Name</th><th>Query</th><th></th></tr>
                     </thead>
                     <tbody>
                         {% for item in saved_queries %}
                         <tr>
                             <td>{{ item.name }}</td>
-                            <td><code class="query-preview">{{ item.query_text }}</code></td>
-                            <td class="saved-actions">
+                            <td class="query-preview">{{ item.query_text }}</td>
+                            <td>
                                 <form action="/query" method="post" class="d-inline">
                                     <input type="hidden" name="query" value="{{ item.query_text }}">
                                     <button type="submit" class="btn btn-sm btn-outline-primary">Run</button>
                                 </form>
-                                <form action="/saved/delete/{{ item.id }}" method="post" class="d-inline" onsubmit="return confirm('Delete this saved query?');">
+                                <form action="/saved/delete/{{ item.id }}" method="post" class="d-inline">
                                     <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                                 </form>
                             </td>
@@ -31,7 +33,7 @@
                 </table>
             </div>
         {% else %}
-            <p class="empty-state mb-0">No saved queries yet. Build a query and save it to find it here.</p>
+            <p class="text-muted mb-0">No saved queries yet.</p>
         {% endif %}
-    </section>
+    </div>
 {% endblock %}
